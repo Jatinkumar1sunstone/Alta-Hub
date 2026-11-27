@@ -156,7 +156,7 @@ const on=r()>.25,cat=CATS[Math.floor(r()*6)];
 out.push({name:"Sample "+c.slice(0,2).toUpperCase()+b.slice(2)+"-"+String(i).padStart(2,"0"),c,b,sem,
 lc:{on,e:on?Math.round(r()*80):0,m:on?Math.round(r()*45):0,h:on?Math.round(r()*10):0},
 asp:{cat,text:TXT[cat]},nps:Math.min(10,Math.round(3+r()*8)),cm:CM[Math.floor(r()*5)]})}}));return out}
-const ALL=loadData();let tab="Attendance",fc="All",fb="All";let CODING=[],CC=[],CB=[],ASP=[],NPSD=[];
+const ALL=loadData();let tab="Attendance",fc="All",fb="All";let CODING=[],CC=[],CB=[],ASP=[],NPSD=[],ATTSKIP=0;
 function initOther(a,n){ASP=a.map(([name,c,b,cat,text])=>({name,c,b,asp:{cat,text}}));NPSD=n.map(([name,c,b,v,cm])=>({name,c,b,nps:+v,cm}));CATS.length=0;CATS.push(...new Set(ASP.map(x=>x.asp.cat)))}
 const U=k=>[...new Set([...REAL,...CODING,...ASP,...NPSD].map(s=>s[k]))].sort();
 function initCod(raw){CODING=raw.map(([name,user,c,b,e,m,h])=>({name,user,c,b,e,m,h,t:e==null?null:e+m+h}));CC=[...new Set(CODING.map(s=>s.c))].sort();CB=[...new Set(CODING.map(s=>s.b))].sort()}
@@ -176,7 +176,7 @@ function groupBy(a,f){const m={};a.forEach(x=>(m[f(x)]=m[f(x)]||[]).push(x));ret
 const BK=[["b1","0 to 50%",x=>x<50,"--k1"],["b2","50 to 75%",x=>x>=50&&x<75,"--k2"],["b3","75 to 90%",x=>x>=75&&x<90,"--k3"],["b4","90 to 100%",x=>x>=90,"--k4"]];
 let bk=null,sc=null;const cl=v=>v<50?"--k1":v<75?"--k2":v<90?"--k3":"--k4",pill=(v,h)=>v==null?'<span class="sub">-</span>':`<span class="pill${h?" hl":""}" style="--c:var(${cl(v)})">${pc(v)}</span>`;
 $("view").onclick=e=>{const a=e.target.closest("[data-sc],[data-b]");if(!a)return;const D=a.dataset;if(D.sc!==undefined)sc=+D.sc;if(D.b!==undefined)bk=D.b==="none"?null:(D.b===bk&&D.t?null:D.b);render();if(bk&&D.b!==undefined&&$("lst"))$("lst").scrollIntoView({behavior:"smooth",block:"nearest"})};
-function setB(){const cod=tab==="Coding Profiles",BL=cod?CB:tab==="Attendance"?BATCHES:U("b"),CL=cod?CC:tab==="Attendance"?CAMPUSES:U("c");
+function setB(){const cod=tab==="Coding Profiles",BL=U("b"),CL=U("c");
 $("fc").innerHTML=["All",...CL].map(v=>`<option value="${v}">${v==="All"?"All Campuses":v}</option>`).join("");if(fc!=="All"&&!CL.includes(fc))fc="All";$("fc").value=fc;
 $("fb").innerHTML=["All"].concat(BL).map(v=>`<option value="${v}">${v==="All"?"All Batches":"Batch "+v}</option>`).join("");if(fb!=="All"&&!BL.includes(fb))fb="All";$("fb").value=fb}
 function attView(d){
@@ -204,7 +204,7 @@ return `<div class="card" style="margin-bottom:14px;display:flex;justify-content
 <div class="sec"><span>${lb(S)}${S===cur?" (Current)":""}</span></div>
 <div class="kpis6"><div class="kpi dark"><span>Total Students</span><b class="cnt" data-v="${cs.n}">0</b></div><div class="kpi cyan"><span>Average Attendance</span><b class="cnt" data-v="${Math.round(cs.a)}" data-s="%">0</b></div>${BK.map((x,i)=>`<div class="kpi click${bk===x[0]?" sel":""}" data-b="${x[0]}" data-t="1" style="--c:var(${x[3]})"><span>${x[1]}</span><b class="cnt" data-v="${cs.c[i]}">0</b><small>${cs.n?Math.round(cs.c[i]/cs.n*100):0}% Students</small></div>`).join("")}</div>
 <div class="sec"><span>Semester Comparison</span></div>
-<div class="card"><h3>Average Attendance By Semester</h3><div class="sc">${c1}</div></div>${lst}`}
+<div class="card"><h3>Average Attendance By Semester</h3><div class="sc">${c1}</div></div>${lst}<div class="note" style="margin-top:14px">Attendance loaded: ${REAL.length} students · Campuses: ${CAMPUSES.join(", ")||"-"} · Batches: ${BATCHES.join(", ")||"-"}${ATTSKIP?" · Skipped rows: "+ATTSKIP:""}</div>`}
 
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nf=x=>Math.round(x||0).toLocaleString("en-IN");
@@ -258,7 +258,7 @@ return `<div class="card" style="margin-bottom:14px;display:flex;justify-content
 function accView(){if(!accLoaded){accLoaded=1;api("users").then(j=>{ACC=j.users||[];if(tab==="Access")render()})}
 return `<div class="card"><h3>Access Control</h3><div class="sub" style="margin-bottom:10px">Admins can manage access. Viewers can only view dashboards.</div>${tbl(["Email","Role",""],ACC.map(u=>[esc(u.email),`<span class="chip">${u.role}</span>`,u.role==="viewer"?`<button class="chipb" data-rm="${esc(u.email)}">Remove</button>`:""]))}<div style="display:flex;gap:8px;margin-top:12px"><input id="nu" placeholder="email@company.com" style="flex:1;padding:10px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit"><button class="chipb on" id="addu">Add viewer</button></div></div>`}
 document.addEventListener("click",async e=>{const r=e.target.closest("[data-rm]"),a=e.target.closest("#addu");if(!r&&!a)return;const j=r?await api("remove",{target:r.dataset.rm}):await api("add",{target:$("nu").value});if(j.ok)ACC=j.users;else alert(j.error);render()});
-function boot(){const go=async()=>{EM=$("em").value.trim().toLowerCase();PW=$("pw").value;$("lmsg").textContent="Checking access...";try{const j=await api("data");if(!j.ok){$("lmsg").textContent=j.error||"Access denied";return}role=j.role;ME=j.email;initAtt(j.att||[]);initCod(j.coding||[]);initOther(j.asp||[],j.nps||[]);$("gate").remove();setTabs();document.querySelector(".top .sub").textContent+=" · "+ME+" ("+role+")";render()}catch(x){$("lmsg").textContent="Could not reach server"}};$("lbtn").onclick=go;$("pw").onkeydown=e=>{if(e.key==="Enter")go()}}
+function boot(){const go=async()=>{EM=$("em").value.trim().toLowerCase();PW=$("pw").value;$("lmsg").textContent="Checking access...";try{const j=await api("data");if(!j.ok){$("lmsg").textContent=j.error||"Access denied";return}role=j.role;ME=j.email;initAtt(j.att||[]);ATTSKIP=j.attSkipped||0;initCod(j.coding||[]);initOther(j.asp||[],j.nps||[]);$("gate").remove();setTabs();document.querySelector(".top .sub").textContent+=" · "+ME+" ("+role+")";render()}catch(x){$("lmsg").textContent="Could not reach server"}};$("lbtn").onclick=go;$("pw").onkeydown=e=>{if(e.key==="Enter")go()}}
 function render(){setB();
 document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.t===tab));
 const d=(tab==="Attendance"?REAL:tab==="Coding Profiles"?CODING:tab==="NPS"?NPSD:tab==="Aspirational Outcomes"?ASP:ALL).filter(s=>(fc==="All"||s.c===fc)&&(fb==="All"||s.b===fb));let h="";
