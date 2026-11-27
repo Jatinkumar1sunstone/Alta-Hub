@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alta Hub · Builders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef5f9;--card:#fff;--tx:#04215c;--mu:#5f7391;--bd:#e0eaf1;--ac:#0090c8;--cy:#00a6d6;--r:#b4475a;--o:#c58a2f;--y:#c58a2f;--b:#2b7db3;--g:#1f8a6e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1322;--card:#0f1b30;--tx:#e8eef8;--mu:#93a4bf;--bd:#1b2c47;--ac:#38bdf0;--cy:#38bdf0;--r:#e07a8c;--o:#e0aa55;--y:#e0aa55;--b:#5aaee0;--g:#4cbf9f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1322;--card:#0f1b30;--tx:#e8eef8;--mu:#93a4bf;--bd:#1b2c47;--ac:#38bdf0;--cy:#38bdf0;--r:#e07a8c;--o:#e0aa55;--y:#e0aa55;--b:#5aaee0;--g:#4cbf9f;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--bd);padding:22px 16px;display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh;align-self:start}
+.logo{display:flex;gap:10px;align-items:center;padding:0 6px}
+.logo i{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#00b4e6,#0058d6);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:18px}
+.logo b{font-size:21px;display:block;line-height:1;font-weight:800}.logo small{color:var(--cy);font-weight:700;letter-spacing:.22em;font-size:11px}
+#tabs{display:flex;flex-direction:column;gap:6px}
+.tab{text-align:left;border:0;background:transparent;color:var(--tx);padding:13px 16px;border-radius:14px;font:inherit;font-weight:600;cursor:pointer;transition:background .2s}
+.tab:hover{background:color-mix(in srgb,var(--cy) 10%,transparent)}
+.tab.on{background:linear-gradient(90deg,#00a6d6,#0090c8);color:#fff;box-shadow:0 10px 22px -10px rgba(0,150,200,.7)}
+.main{padding:26px 30px;min-width:0}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:28px;font-weight:800;margin:0;letter-spacing:-.02em}.sub{color:var(--mu);font-size:12.5px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+select{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;font:inherit;font-weight:600}
+.note{background:var(--card);border:1px dashed var(--bd);border-radius:12px;padding:8px 14px;color:var(--mu);font-size:12px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi,.card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:18px 20px}
+.kpi{position:relative;overflow:hidden}
+.kpi span{color:var(--mu);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.kpi b{display:block;font-size:32px;font-weight:800;margin-top:6px;line-height:1.1}
+.kpi.dark,.kpi.cyan{border:0;color:#fff}.kpi.dark span,.kpi.cyan span{color:rgba(255,255,255,.78)}
+.kpi.dark{background:linear-gradient(135deg,#031a4d,#0a3a8a)}.kpi.cyan{background:linear-gradient(135deg,#0074b0,#00a9d8)}
+.kpi.dark::after,.kpi.cyan::after{content:"";position:absolute;right:-34px;top:-34px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08)}
+.kpi.click{cursor:pointer;border-top:3px solid var(--c);transition:transform .15s,box-shadow .15s}
+.kpi.click b{color:var(--c)}.kpi.click:hover{transform:translateY(-2px);box-shadow:0 12px 24px -16px var(--c)}
+.kpi.sel{background:color-mix(in srgb,var(--c) 9%,var(--card));outline:2px solid var(--c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.card h3{margin:0 0 12px;font-size:16px;font-weight:700}
+.row{display:grid;grid-template-columns:110px 1fr 56px;gap:8px;align-items:center;margin:7px 0;font-size:13px}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;display:flex}.bar i{display:block;height:100%}
+@keyframes grow{from{width:0}}.bar i.anim{animation:grow .9s ease-out}
+.sc{overflow-x:auto}.sc th{position:sticky;top:0;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+td.w{white-space:normal;min-width:200px}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;background:var(--bd)}
+.leg{display:flex;gap:12px;font-size:12px;color:var(--mu);margin-bottom:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.pill{display:inline-block;min-width:46px;text-align:center;padding:2px 9px;border-radius:999px;font-weight:600;font-size:12px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);margin-right:6px;animation:pl 1.4s infinite}@keyframes pl{50%{opacity:.25}}
+.overall{display:grid;grid-template-columns:minmax(190px,240px) 1fr;gap:28px;align-items:end;border-radius:26px;padding:26px 30px;color:#fff;background:linear-gradient(135deg,#031a4d,#0a3a8a 60%,#0e63b0);position:relative;overflow:hidden;margin-bottom:14px}
+.overall::before{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06)}
+.overall small{display:block;letter-spacing:.14em;font-weight:700;opacity:.75;font-size:11px;text-transform:uppercase}
+.overall .big{font-size:60px;font-weight:800;line-height:1.05;margin:8px 0}
+.sems{display:grid;grid-template-columns:repeat(var(--n),minmax(60px,1fr));gap:14px;align-items:end;overflow-x:auto;position:relative}
+.scol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.scol .v{font-weight:700;font-size:14px}.scol .l{font-size:12px;opacity:.85;font-weight:600}
+.scol em{font-style:normal;font-size:9px;letter-spacing:.08em;background:rgba(255,255,255,.18);padding:1px 8px;border-radius:99px}
+.vbar{width:100%;max-width:48px;height:calc(var(--h)*1.1px);border-radius:12px 12px 5px 5px;background:linear-gradient(180deg,#6fd6f5,#0aa5d6);animation:up .9s ease-out both;animation-delay:var(--d)}
+.scol.now .vbar{background:linear-gradient(180deg,#fff,#bfe9f8);box-shadow:0 0 0 3px rgba(255,255,255,.22)}
+@keyframes up{from{height:0}}
+@media (max-width:820px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;align-items:center;gap:12px;padding:12px;overflow-x:auto}#tabs{flex-direction:row}.tab{white-space:nowrap}.main{padding:16px}.overall{grid-template-columns:1fr}}
+
+.overall{grid-template-columns:auto 1fr;gap:18px;padding:14px 20px;border-radius:22px;align-items:stretch}
+.overall .big{font-size:38px;margin:4px 0}
+.ob{cursor:pointer;padding:8px 18px 8px 10px;border-right:1px solid rgba(255,255,255,.18);border-radius:14px;transition:background .2s;min-width:170px}
+.ob.on{background:rgba(255,255,255,.14)}
+.sems{gap:8px}.scol{cursor:pointer;padding:6px 4px;border-radius:14px;transition:background .2s}
+.scol:hover,.ob:hover{background:rgba(255,255,255,.08)}.scol.sel{background:rgba(255,255,255,.14)}
+.vbar{height:calc(var(--h)*.65px)}.scol.sel .vbar{background:linear-gradient(180deg,#fff,#bfe9f8)}
+.kpis6{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+.kpis6 .kpi{padding:16px}.kpis6 .kpi b{font-size:28px}
+.kpi small{display:block;color:var(--mu);font-size:11px;margin-top:2px}.kpi.dark small,.kpi.cyan small{color:rgba(255,255,255,.78)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin:4px 2px 10px;font-weight:700;font-size:16px}.sec .sub{font-weight:500}
+.cr{display:grid;grid-template-columns:160px 64px 1fr 90px;gap:12px;align-items:center;padding:8px 10px;border-radius:14px}
+.cr.on{background:color-mix(in srgb,var(--cy) 10%,transparent)}.cl{font-weight:600;cursor:pointer}.cl:hover{color:var(--ac)}
+.stk{display:flex;gap:2px;height:30px;border-radius:9px;overflow:hidden;background:var(--bd)}
+.seg{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;min-width:0;overflow:hidden;cursor:pointer;transition:filter .15s}.seg:hover{filter:brightness(1.12)}
+.lh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.lh h3{margin:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chipb{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.chipb.on{background:#0a3a8a;color:#fff;border-color:transparent}
+.pill.hl{outline:2px solid var(--c);outline-offset:1px}
+@media (max-width:1100px){.kpis6{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:820px){.overall{grid-template-columns:1fr}.ob{border-right:0}}
+@media (max-width:700px){.cr{grid-template-columns:96px 56px 1fr}.cr>.sub{display:none}}
+@media (max-width:560px){.kpis6{grid-template-columns:repeat(2,1fr)}}
+
+.kpi[data-b="b1"]{--c1:#8f2f45;--c2:#c4607a}.kpi[data-b="b2"]{--c1:#a2661a;--c2:#d4a04c}.kpi[data-b="b3"]{--c1:#1d5d93;--c2:#46a0d6}.kpi[data-b="b4"]{--c1:#136c58;--c2:#38ad8e}
+.kpi.click{border:0;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.kpi.click span,.kpi.click small{color:rgba(255,255,255,.85)}.kpi.click b{color:#fff}
+.kpi.click::after{content:"";position:absolute;right:-34px;top:-34px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.1)}
+.kpi.click:hover{box-shadow:0 14px 26px -14px var(--c1)}
+.kpi.sel{background:linear-gradient(135deg,var(--c1),var(--c2));outline:3px solid color-mix(in srgb,var(--c2) 40%,transparent);outline-offset:2px}
+.cr{padding:6px 10px}.cr.on{background:color-mix(in srgb,var(--cy) 7%,transparent)}
+.stk{height:26px;gap:3px;background:transparent;border-radius:0}
+.seg{border-radius:8px;font-weight:600;font-size:11.5px;color:var(--c);background:color-mix(in srgb,var(--c) 20%,var(--card));border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.seg:hover{background:color-mix(in srgb,var(--c) 32%,var(--card));filter:none}
+
+:root{--k1:#0b2a6f;--k2:#1a4fa8;--k3:#2a73cf;--k4:#0f8fbf}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--k1:#7f9cf2;--k2:#62a3f4;--k3:#4bb2f5;--k4:#7ad3f4}}
+:root[data-theme="dark"]{--k1:#7f9cf2;--k2:#62a3f4;--k3:#4bb2f5;--k4:#7ad3f4}
+.kpi[data-b="b1"]{--c1:#0a2460;--c2:#1a4396}.kpi[data-b="b2"]{--c1:#123f94;--c2:#2865c8}.kpi[data-b="b3"]{--c1:#1b66bd;--c2:#3b97e2}.kpi[data-b="b4"]{--c1:#0f7fb3;--c2:#34b4e6}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.hit{cursor:pointer}.leg b{font-weight:600}
+
+.row2{display:grid;grid-template-columns:130px 1fr 74px;gap:8px;align-items:center;margin:8px 0;font-size:13px;padding:2px 6px;border-radius:10px}
+.row2.on{background:color-mix(in srgb,var(--cy) 9%,transparent)}.row2 b{text-align:right}
+.row2 .bar{height:14px;min-width:4px}.row2 .bar i{min-width:0}
+.scol em{white-space:nowrap}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--c);border-radius:18px;padding:14px 16px;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 12px 24px -16px var(--c)}
+.tile.sel{background:color-mix(in srgb,var(--c) 10%,var(--card));outline:2px solid var(--c)}
+.tile span{display:block;color:var(--mu);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.tile b{display:block;font-size:30px;font-weight:800;line-height:1.15;margin:4px 0 0;color:var(--c)}
+.tile small{display:block;color:var(--mu);font-size:11.5px;margin-bottom:8px}
+.tile .bar{height:6px}
+#gate{position:fixed;inset:0;z-index:99;display:grid;grid-template-columns:1.05fr 1fr;background:#eef5f9;color:#04215c}
+.gl{padding:56px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:radial-gradient(120% 80% at 80% 0%,#00306b 0%,transparent 60%),linear-gradient(160deg,#0058c8 0%,#003a78 38%,#00608c 100%)}
+.lgl{display:flex;gap:12px;align-items:center}.lgl i{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#00c2f0,#0058d6);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:22px}
+.lgl b{font-size:26px;display:block;line-height:1;font-weight:800}.lgl small{color:#6fd6f5;font-weight:700;letter-spacing:.22em;font-size:12px}
+.gl h1{font-size:44px;line-height:1.08;font-weight:800;letter-spacing:-.02em;margin:0 0 16px;max-width:560px;color:#fff}
+.gl p{font-size:17px;line-height:1.5;opacity:.85;max-width:520px;margin:0 0 28px}
+.fs{display:grid;gap:12px;max-width:540px}
+.f{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(4px)}
+.f i{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#00c2f0,#0058d6)}
+.f b{display:block;font-size:16px;font-weight:700}.f span{display:block;font-size:13px;opacity:.8;line-height:1.4;margin-top:2px}
+.gl .ft{color:#6fd6f5;font-size:14px}
+.gr{display:grid;place-items:center;padding:24px}.lgc{width:100%;max-width:400px}
+.lgc h2{font-size:32px;font-weight:800;margin:0 0 6px;letter-spacing:-.02em;color:#04215c}.lsub{color:#5f7391;font-size:14.5px;margin:0 0 22px}
+.lgc input{display:block;width:100%;padding:16px 18px;border:1px solid #e0eaf1;border-radius:16px;font:inherit;font-size:16px;color:#04215c;background:#fff;margin-bottom:14px}.lgc input:focus{outline:2px solid #0090c8;border-color:transparent}
+#lbtn{width:100%;margin-top:8px;border:0;border-radius:18px;padding:17px;font:inherit;font-size:17px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(90deg,#0090c8,#00aad6);box-shadow:0 14px 26px -14px #0090c8}
+#lmsg{margin-top:14px;font-size:13px;color:#b4475a;min-height:18px}
+@media (max-width:820px){#gate{grid-template-columns:1fr}.gl{display:none}}
+</style></head><body><div id="gate"><div class="gl"><div class="lgl"><i>A</i><div><b>Alta</b><small>HUB</small></div></div><div><h1>Know how every Builder is doing.</h1><p>One dashboard for every campus and batch, from the classroom to the career.</p><div class="fs"><div class="f"><i>✓</i><div><b>Attendance</b><span>Semester-wise and overall attendance for every campus and batch</span></div></div><div class="f"><i>◎</i><div><b>Aspirational Outcomes</b><span>Where each Builder wants to go: product, service, startup, higher studies</span></div></div><div class="f"><i></></i><div><b>Coding Profiles</b><span>LeetCode problems solved: Easy, Medium, Hard and totals</span></div></div><div class="f"><i>★</i><div><b>NPS</b><span>Builder feedback, promoters and detractors by campus</span></div></div></div></div><div class="ft">Internal use only</div></div><div class="gr"><div class="lgc"><h2>Sign in</h2><p class="lsub">Use your work email and the shared password.</p><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button id="lbtn">Sign in</button><div id="lmsg"></div></div></div></div><div class="app">
+<aside class="side"><div class="logo"><i>A</i><div><b>Alta</b><small>HUB</small></div></div><nav id="tabs"></nav></aside>
+<main class="main"><div class="top"><div><h1>Builders Dashboard</h1><div class="sub">Attendance · Aspirational Outcomes · Coding Profiles · NPS</div></div>
+<div class="filters"><select id="fc"></select><select id="fb"></select></div></div>
+<div id="view"></div></main></div>
+<script>
+const CFG={API:"https://script.google.com/macros/s/AKfycbxodT08T0VzxaN_fM0tb02LfnKh7MfYDINKVWa91mksqbZUx9lmhVHr-FVCN9mi3HC4/exec"};
+let role="viewer",EM="",PW="",ME="",ACC=[],accLoaded=0;
+const api=async(a,x={})=>(await fetch(CFG.API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:a,email:EM,password:PW,...x})})).json();
+let REAL=[],CAMPUSES=[],BATCHES=[],CURSEM={};
+function initAtt(raw){REAL=raw.map(([id,name,c,b,q])=>({id,name,c,b,q,sem:q.map(x=>x?x[0]/x[1]*100:null)}));CAMPUSES=[...new Set(REAL.map(s=>s.c))].sort();BATCHES=[...new Set(REAL.map(s=>s.b))].sort();CURSEM={};REAL.forEach(s=>CURSEM[s.b]=Math.max(CURSEM[s.b]||0,s.q.length))}
+const SUBJ=["DSA","DBMS","OS","Web Dev","Maths"];
+const CATS=["Product company","Service company","Startup","Higher studies","Govt job","Entrepreneurship"];
+const TXT={"Product company":"Want to crack a top product company in 2 years","Service company":"A stable first job, then switch","Startup":"Join an early-stage startup and learn fast","Higher studies":"MS in Computer Science abroad","Govt job":"Prepare for government exams","Entrepreneurship":"Build my own product company"};
+const CM=["Mentors are great","More hands-on projects please","Schedule is too heavy","Placement support is good","Need better labs"];
+function rng(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+// ---- DATA LAYER: replace with real fetch later ----
+function loadData(){const out=[];CAMPUSES.forEach(c=>BATCHES.forEach(b=>{const r=rng(c+b);for(let i=1;i<=30;i++){
+const cur=b==="2024"?5:3,base=35+r()*65,sem=[];for(let k=0;k<cur;k++)sem.push(Math.round(Math.min(100,Math.max(8,base+(r()-.5)*14))));
+const on=r()>.25,cat=CATS[Math.floor(r()*6)];
+out.push({name:"Sample "+c.slice(0,2).toUpperCase()+b.slice(2)+"-"+String(i).padStart(2,"0"),c,b,sem,
+lc:{on,e:on?Math.round(r()*80):0,m:on?Math.round(r()*45):0,h:on?Math.round(r()*10):0},
+asp:{cat,text:TXT[cat]},nps:Math.min(10,Math.round(3+r()*8)),cm:CM[Math.floor(r()*5)]})}}));return out}
+const ALL=loadData();let tab="Attendance",fc="All",fb="All";let CODING=[],CC=[],CB=[],ASP=[],NPSD=[];
+function initOther(a,n){ASP=a.map(([name,c,b,cat,text])=>({name,c,b,asp:{cat,text}}));NPSD=n.map(([name,c,b,v,cm])=>({name,c,b,nps:+v,cm}));CATS.length=0;CATS.push(...new Set(ASP.map(x=>x.asp.cat)))}
+const U=k=>[...new Set([...REAL,...CODING,...ASP,...NPSD].map(s=>s[k]))].sort();
+function initCod(raw){CODING=raw.map(([name,user,c,b,e,m,h])=>({name,user,c,b,e,m,h,t:e==null?null:e+m+h}));CC=[...new Set(CODING.map(s=>s.c))].sort();CB=[...new Set(CODING.map(s=>s.b))].sort()}
+let ck=null,rb=null,mt="t";
+const $=id=>document.getElementById(id),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,pc=x=>Math.round(x)+"%";
+const ov=s=>s.sem[CURSEM[s.b]-1],tot=s=>{let n=0,m=0;s.q.forEach(x=>{if(x){n+=x[0];m+=x[1]}});return m?n/m*100:null};
+function fill(id,arr,l){$(id).innerHTML=["All",...arr].map(v=>`<option value="${v}">${v==="All"?"All "+l:v}</option>`).join("")}
+fill("fc",CAMPUSES,"Campuses");fill("fb",BATCHES,"Batches");
+$("fc").onchange=e=>{fc=e.target.value;render()};$("fb").onchange=e=>{fb=e.target.value;sc=null;bk=null;render()};
+const TABS=["Attendance","Aspirational Outcomes","Coding Profiles","NPS"];
+const setTabs=()=>{$("tabs").innerHTML=TABS.concat(role==="admin"?["Access"]:[]).map(t=>`<button class="tab" data-t="${t}">${t}</button>`).join("")};
+$("tabs").onclick=e=>{const t=e.target.dataset.t;if(t){if(t!==tab&&t==="Coding Profiles")fb="All";tab=t;render()}};
+const kpi=(l,v)=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
+const row=(l,v,max,txt,col)=>`<div class="row"><span>${l}</span><div class="bar"><i class="anim" style="width:${max?v/max*100:0}%;background:var(${col||"--ac"})"></i></div><b>${txt}</b></div>`;
+const tbl=(h,rows)=>`<div class="sc"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>`;
+function groupBy(a,f){const m={};a.forEach(x=>(m[f(x)]=m[f(x)]||[]).push(x));return m}
+const BK=[["b1","0 to 50%",x=>x<50,"--k1"],["b2","50 to 75%",x=>x>=50&&x<75,"--k2"],["b3","75 to 90%",x=>x>=75&&x<90,"--k3"],["b4","90 to 100%",x=>x>=90,"--k4"]];
+let bk=null,sc=null;const cl=v=>v<50?"--k1":v<75?"--k2":v<90?"--k3":"--k4",pill=(v,h)=>v==null?'<span class="sub">-</span>':`<span class="pill${h?" hl":""}" style="--c:var(${cl(v)})">${pc(v)}</span>`;
+$("view").onclick=e=>{const a=e.target.closest("[data-sc],[data-b]");if(!a)return;const D=a.dataset;if(D.sc!==undefined)sc=+D.sc;if(D.b!==undefined)bk=D.b==="none"?null:(D.b===bk&&D.t?null:D.b);render();if(bk&&D.b!==undefined&&$("lst"))$("lst").scrollIntoView({behavior:"smooth",block:"nearest"})};
+function setB(){const cod=tab==="Coding Profiles",BL=cod?CB:tab==="Attendance"?BATCHES:U("b"),CL=cod?CC:tab==="Attendance"?CAMPUSES:U("c");
+$("fc").innerHTML=["All",...CL].map(v=>`<option value="${v}">${v==="All"?"All Campuses":v}</option>`).join("");if(fc!=="All"&&!CL.includes(fc))fc="All";$("fc").value=fc;
+$("fb").innerHTML=(tab==="Attendance"?[]:["All"]).concat(BL).map(v=>`<option value="${v}">${v==="All"?"All Batches":"Batch "+v}</option>`).join("");if(fb!=="All"&&!BL.includes(fb))fb="All";if(tab==="Attendance"&&fb==="All")fb=BATCHES.includes("2024")?"2024":BATCHES[0];$("fb").value=fb}
+function attView(d){
+const cur=CURSEM[fb],S=sc==null?cur:sc,val=(s,k)=>k===0?tot(s):s.sem[k-1],lb=k=>k===0?"Overall Till Date":"Sem "+k;
+const st=k=>{const v=d.map(s=>val(s,k)).filter(x=>x!=null);return{k,n:v.length,a:avg(v),c:BK.map(b=>v.filter(b[2]).length)}};
+const all=[...Array(cur+1).keys()].map(st).filter(r=>r.n),o0=all.find(r=>r.k===0)||st(0),cs=st(S),sm=all.filter(r=>r.k>0),xs=sm.map(r=>({k:r.k,l:"Sem "+r.k}));
+const cols=sm.map((r,i)=>`<div class="scol${r.k===S?" sel":""}" data-sc="${r.k}"><span class="v">${pc(r.a)}</span><div class="vbar" style="--h:${r.a.toFixed(1)};--d:${i*90}ms"></div><span class="l">Sem ${r.k}</span><em${r.k===cur?"":' style="visibility:hidden"'}>CURRENT</em></div>`).join("");
+const lc=series=>{const W=760,H=250,L=40,R=20,T=24,B=30,iw=W-L-R,ih=H-T-B,N=xs.length,X=i=>L+(N===1?iw/2:30+(iw-60)*i/(N-1)),Y=v=>T+ih*(1-v/100);let g="";
+[0,25,50,75,100].forEach(t=>g+=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--bd)"/><text x="${L-8}" y="${Y(t)+4}" text-anchor="end">${t}</text>`);
+xs.forEach((x,i)=>g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle"${x.k===S?' font-weight="700"':""}>${x.l}</text>`);
+series.forEach(se=>{if(se.flat){const y=Y(se.v[0]);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${se.col}" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${W-R}" y="${y-6}" text-anchor="end" fill="${se.col}">${se.name} ${Math.round(se.v[0])}%</text>`;return}
+const pt=se.v.map((v,i)=>[X(i),Y(v)]),ps=pt.map(p=>p.join(",")).join(" ");
+if(N>1)g+=`<path d="M${pt[0][0]},${Y(0)} L${ps.replace(/ /g," L")} L${pt[N-1][0]},${Y(0)}Z" fill="${se.col}" opacity=".12"/>`;
+if(N>1)g+=`<polyline points="${ps}" fill="none" stroke="${se.col}" stroke-width="${se.w||2.5}" stroke-linejoin="round" stroke-linecap="round"/>`;
+pt.forEach((p,i)=>{g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${xs[i].k===S?6:4}" fill="var(--card)" stroke="${se.col}" stroke-width="2.5"/>`;if(se.lab)g+=`<text x="${p[0]}" y="${p[1]-12}" text-anchor="middle" font-weight="700" fill="${se.col}">${Math.round(se.v[i])}%</text>`;g+=`<circle class="hit" data-sc="${xs[i].k}" cx="${p[0]}" cy="${p[1]}" r="14" fill="transparent"><title>${xs[i].l}: ${Math.round(se.v[i])}%</title></circle>`})});
+return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;min-width:560px;font-size:11px;fill:var(--mu)">${g}</svg>`};
+const c1=lc([{col:"var(--k2)",v:sm.map(r=>r.a),area:1,lab:1,w:3},{flat:1,col:"var(--k4)",v:[o0.a],name:"Overall"}]);
+let lst="";
+if(bk){const bi=bk==="all"?-1:BK.findIndex(x=>x[0]===bk),rows=d.filter(s=>{const v=val(s,S);return v!=null&&(bi<0||BK[bi][2](v))}).sort((x,y)=>val(x,S)-val(y,S));
+const chips=[["all","All"],...BK.map(x=>[x[0],x[1]])].map(([id,l])=>`<button class="chipb${bk===id?" on":""}" data-b="${id}">${l}</button>`).join("")+'<button class="chipb" data-b="none">Hide</button>';
+const hd=["Student ID","Name","Campus","Batch","Overall",...Array.from({length:cur},(_,k)=>"Sem "+(k+1))];
+lst=`<div class="card" id="lst" style="margin-top:14px"><div class="lh"><h3>${lb(S)} · ${bi<0?"All Students":BK[bi][1]} · ${rows.length} Students</h3><div class="chips">${chips}</div></div><div class="sc" style="max-height:480px;overflow:auto">${tbl(hd,rows.map(s=>[s.id,s.name,s.c,s.b,pill(tot(s),S===0),...Array.from({length:cur},(_,k)=>pill(s.sem[k],S===k+1))]))}</div></div>`}
+return `<div class="card" style="margin-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>${fc==="All"?"All Campuses":fc} · Batch ${fb}</b><div class="sub">Running Semester ${cur}</div></div><div class="sub"><span class="live"></span>Live Till Date</div></div>
+<div class="overall"><div class="ob${S===0?" on":""}" data-sc="0"><small>Overall Till Date</small><div class="big">${pc(o0.a)}</div><small>${o0.n} students</small></div><div class="sems" style="--n:${sm.length}">${cols}</div></div>
+<div class="sec"><span>${lb(S)}${S===cur?" (Current)":""}</span></div>
+<div class="kpis6"><div class="kpi dark"><span>Total Students</span><b class="cnt" data-v="${cs.n}">0</b></div><div class="kpi cyan"><span>Average Attendance</span><b class="cnt" data-v="${Math.round(cs.a)}" data-s="%">0</b></div>${BK.map((x,i)=>`<div class="kpi click${bk===x[0]?" sel":""}" data-b="${x[0]}" data-t="1" style="--c:var(${x[3]})"><span>${x[1]}</span><b class="cnt" data-v="${cs.c[i]}">0</b><small>${cs.n?Math.round(cs.c[i]/cs.n*100):0}% Students</small></div>`).join("")}</div>
+<div class="sec"><span>Semester Comparison</span></div>
+<div class="card"><h3>Average Attendance By Semester</h3><div class="sc">${c1}</div></div>${lst}`}
+
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nf=x=>Math.round(x||0).toLocaleString("en-IN");
+document.addEventListener("click",e=>{const a=e.target.closest("[data-cb],[data-ck],[data-rb]");if(!a||tab!=="Coding Profiles")return;const D=a.dataset;
+if(D.cb!==undefined)fb=D.cb;
+if(D.ck!==undefined){if(D.ck==="none"||(D.ck===ck&&rb==null))ck=null;else ck=D.ck;rb=null;if(["e","m","h","t"].includes(D.ck))mt=D.ck}
+if(D.rb!==undefined){const i=+D.rb;if(ck==="b"&&rb===i){ck=null;rb=null}else{ck="b";rb=i}}
+render();if((D.ck!==undefined||D.rb!==undefined)&&ck&&$("clst"))$("clst").scrollIntoView({behavior:"smooth",block:"nearest"})});
+function codView(d){
+const dc=CODING.filter(s=>fc==="All"||s.c===fc);
+const agg=a=>{const w=a.filter(s=>s.t!=null),e=w.reduce((x,s)=>x+s.e,0),m=w.reduce((x,s)=>x+s.m,0),h=w.reduce((x,s)=>x+s.h,0);return{n:a.length,w:w.length,e,m,h,t:e+m+h,avg:w.length?(e+m+h)/w.length:0,ns:a.filter(s=>!s.t).length}};
+const o=agg(dc),cs=agg(d),pct=(x,y)=>y?Math.round(x/y*100):0;
+const bs=CB.filter(b=>dc.some(s=>s.b===b)).map(b=>({b,...agg(dc.filter(s=>s.b===b))})),mxT=Math.max(1,...bs.map(r=>r.t));
+const cols=bs.map((r,i)=>`<div class="scol${fb===r.b?" sel":""}" data-cb="${r.b}"><span class="v">${nf(r.t)}</span><div class="vbar" style="--h:${(r.t/mxT*100).toFixed(1)};--d:${i*90}ms"></div><span class="l">Batch ${r.b}</span><em>${r.n} STUDENTS</em></div>`).join("");
+/* line chart: problems by batch */
+const lcart=()=>{const W=760,H=280,L=56,R=24,T=28,B=34,iw=W-L-R,ih=H-T-B,N=bs.length,top=Math.max(1,...bs.map(r=>r[mt])),p=Math.pow(10,Math.floor(Math.log10(top*1.1))),mxY=[1,1.5,2,2.5,3,4,5,6,8,10].map(x=>x*p).find(x=>x>=top*1.1),X=i=>L+(N===1?iw/2:40+(iw-80)*i/(N-1)),Y=v=>T+ih*(1-v/mxY);let g="";
+for(let k=0;k<=4;k++){const v=mxY*k/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--bd)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${nf(v)}</text>`}
+bs.forEach((r,i)=>g+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle"${r.b===fb?' font-weight="700"':""}>Batch ${r.b}</text>`);
+[{k:"t",col:"var(--k2)",area:1,w:3.2,dy:-12},{k:"e",col:"var(--g)",w:2.4,dy:-10},{k:"m",col:"var(--y)",w:2.4,dy:-10},{k:"h",col:"var(--r)",w:2.4,dy:17}].filter(se=>se.k===mt).forEach(se=>{const pt=bs.map((r,i)=>[X(i),Y(r[se.k])]),ps=pt.map(q=>q.join(",")).join(" ");
+if(se.area&&N>1)g+=`<path d="M${pt[0][0]},${Y(0)} L${ps.replace(/ /g," L")} L${pt[N-1][0]},${Y(0)}Z" fill="${se.col}" opacity=".12"/>`;
+if(N>1)g+=`<polyline points="${ps}" fill="none" stroke="${se.col}" stroke-width="${se.w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+pt.forEach((q,i)=>{const sel=bs[i].b===fb;g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${sel?6:4}" fill="var(--card)" stroke="${se.col}" stroke-width="2.5"/><text x="${q[0]}" y="${q[1]+se.dy}" text-anchor="middle" font-weight="700" fill="${se.col}">${nf(bs[i][se.k])}</text><circle class="hit" data-cb="${bs[i].b}" cx="${q[0]}" cy="${q[1]}" r="14" fill="transparent"><title>Batch ${bs[i].b} · ${se.k==="t"?"Total":se.k==="e"?"Easy":se.k==="m"?"Medium":"Hard"}: ${nf(bs[i][se.k])}</title></circle>`})});
+return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;min-width:560px;font-size:11px;fill:var(--mu)">${g}</svg>`};
+const lg='<div class="leg"><span><i style="background:var(--k2)"></i>Total</span><span><i style="background:var(--g)"></i>Easy</span><span><i style="background:var(--y)"></i>Medium</span><span><i style="background:var(--r)"></i>Hard</span></div>';
+/* problem-range tiles */
+const BR=[["0 to 50",s=>(s.t||0)<=50,"--k1"],["51 to 100",s=>s.t>=51&&s.t<=100,"--k2"],["101 to 200",s=>s.t>=101&&s.t<=200,"--k3"],["201 to 300",s=>s.t>=201&&s.t<=300,"--k4"],["300+",s=>s.t>300,"--g"]];
+const tiles=BR.map(([l,f,c],i)=>{const n=d.filter(f).length;return `<div class="tile${rb===i?" sel":""}" data-rb="${i}" style="--c:var(${c})"><span>${l} problems</span><b class="cnt" data-v="${n}">0</b><small>${pct(n,cs.n)}% of students</small><div class="bar"><i class="anim" style="width:${pct(n,cs.n)}%;background:var(--c)"></i></div></div>`}).join("");
+/* kpi cards */
+const KP=[["all","Total Students",cs.n,"#031a4d","#0a3a8a",cs.w+" with LeetCode data"],["t","Total Problems",cs.t,"#0074b0","#00a9d8",nf(cs.avg)+" avg / student"],["e","Easy Solved",cs.e,"#136c58","#38ad8e",pct(cs.e,cs.t)+"% of problems"],["m","Medium Solved",cs.m,"#a2661a","#d4a04c",pct(cs.m,cs.t)+"% of problems"],["h","Hard Solved",cs.h,"#8f2f45","#c4607a",pct(cs.h,cs.t)+"% of problems"],["n","Not Started",cs.ns,"#4d6283","#8396b3",pct(cs.ns,cs.n)+"% of students"]];
+const kp=KP.map(([k,l,v,c1,c2,sm])=>`<div class="kpi click${(ck?ck===k:mt===k)?" sel":""}" data-ck="${k}" style="--c1:${c1};--c2:${c2}"><span>${l}</span><b class="cnt" data-v="${v}">0</b><small>${sm}</small></div>`).join("");
+/* student list: only when something is clicked */
+let lst="";
+if(ck){const key=(ck==="all"||ck==="b"||ck==="n")?"t":ck,LB={all:"All Students",t:"Top Solvers · Total",e:"Top Solvers · Easy",m:"Top Solvers · Medium",h:"Top Solvers · Hard",n:"Not Started"};
+let rows,title;
+if(ck==="n"){rows=d.filter(s=>!s.t).sort((a,b)=>a.name.localeCompare(b.name));title=LB.n}
+else if(ck==="b"){rows=d.filter(BR[rb][1]).sort((a,b)=>(b.t??-1)-(a.t??-1));title=BR[rb][0]+" problems"}
+else{rows=[...d].sort((a,b)=>(b[key]??-1)-(a[key]??-1));title=LB[ck]}
+const chips=[["all","All"],["t","Total"],["e","Easy"],["m","Medium"],["h","Hard"],["n","Not Started"]].map(([k,l])=>`<button class="chipb${ck===k?" on":""}" data-ck="${k}">${l}</button>`).join("")+'<button class="chipb" data-ck="none">Hide</button>';
+const pl=(v,c,h)=>v==null?'<span class="sub">-</span>':`<span class="pill${h?" hl":""}" style="--c:var(${c})">${v}</span>`;
+const tb=tbl(["#","Name","LeetCode User","Campus","Batch","Easy","Medium","Hard","Total"],rows.map((s,i)=>[i+1,esc(s.name),`<a href="https://leetcode.com/u/${encodeURIComponent(s.user)}" target="_blank" rel="noopener" style="color:var(--ac);text-decoration:none">${esc(s.user)}</a>`,s.c,s.b,pl(s.e,"--g",key==="e"),pl(s.m,"--y",key==="m"),pl(s.h,"--r",key==="h"),pl(s.t,"--k2",key==="t")]));
+lst=`<div class="card" id="clst" style="margin-top:14px"><div class="lh"><h3>${title} · ${rows.length} Students</h3><div class="chips">${chips}</div></div><div class="sc" style="max-height:480px;overflow:auto">${tb}</div></div>`}
+return `<div class="card" style="margin-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>${fc==="All"?"All Campuses":fc} · ${fb==="All"?"All Batches":"Batch "+fb}</b><div class="sub">LeetCode Coding Progress</div></div><div class="sub"><span class="live"></span>Live Till Date</div></div>
+<div class="overall"><div class="ob${fb==="All"?" on":""}" data-cb="All"><small>All Batches · Problems Solved</small><div class="big">${nf(o.t)}</div><small>${o.n} students · ${nf(o.avg)} avg each</small></div><div class="sems" style="--n:${bs.length}">${cols}</div></div>
+<div class="sec"><span>${fb==="All"?"All Batches":"Batch "+fb}</span><span class="sub">click a card or tile to list students</span></div>
+<div class="kpis6">${kp}</div>
+<div class="sec"><span>Batch Comparison</span></div>
+<div class="card"><h3>${({t:"Total",e:"Easy",m:"Medium",h:"Hard"})[mt]} Problems Solved By Batch</h3><div class="sc">${lcart()}</div></div>
+<div class="sec" style="margin-top:14px"><span>Students By Problems Solved</span></div>
+<div class="tiles">${tiles}</div>${lst}
+<div class="note" style="margin-top:14px">Source: Campus Data – Review – coding.csv · Averages are over students who have LeetCode data · Batch is used as the cohort (the sheet has no semester split)</div>`}
+function accView(){if(!accLoaded){accLoaded=1;api("users").then(j=>{ACC=j.users||[];if(tab==="Access")render()})}
+return `<div class="card"><h3>Access Control</h3><div class="sub" style="margin-bottom:10px">Admins can manage access. Viewers can only view dashboards.</div>${tbl(["Email","Role",""],ACC.map(u=>[esc(u.email),`<span class="chip">${u.role}</span>`,u.role==="viewer"?`<button class="chipb" data-rm="${esc(u.email)}">Remove</button>`:""]))}<div style="display:flex;gap:8px;margin-top:12px"><input id="nu" placeholder="email@company.com" style="flex:1;padding:10px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit"><button class="chipb on" id="addu">Add viewer</button></div></div>`}
+document.addEventListener("click",async e=>{const r=e.target.closest("[data-rm]"),a=e.target.closest("#addu");if(!r&&!a)return;const j=r?await api("remove",{target:r.dataset.rm}):await api("add",{target:$("nu").value});if(j.ok)ACC=j.users;else alert(j.error);render()});
+function boot(){const go=async()=>{EM=$("em").value.trim().toLowerCase();PW=$("pw").value;$("lmsg").textContent="Checking access...";try{const j=await api("data");if(!j.ok){$("lmsg").textContent=j.error||"Access denied";return}role=j.role;ME=j.email;initAtt(j.att||[]);initCod(j.coding||[]);initOther(j.asp||[],j.nps||[]);$("gate").remove();setTabs();document.querySelector(".top .sub").textContent+=" · "+ME+" ("+role+")";render()}catch(x){$("lmsg").textContent="Could not reach server"}};$("lbtn").onclick=go;$("pw").onkeydown=e=>{if(e.key==="Enter")go()}}
+function render(){setB();
+document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.t===tab));
+const d=(tab==="Attendance"?REAL:tab==="Coding Profiles"?CODING:tab==="NPS"?NPSD:tab==="Aspirational Outcomes"?ASP:ALL).filter(s=>(fc==="All"||s.c===fc)&&(fb==="All"||s.b===fb));let h="";
+if(!d.length&&tab!=="Access"){$("view").innerHTML="<div class='card'>No students for this selection.</div>";return}
+if(tab==="Attendance"){h=attView(d)}
+else if(tab==="Aspirational Outcomes"){
+const g=groupBy(d,x=>x.asp.cat);
+h=`<div class="kpis">${kpi("Responses",d.length)}${kpi("Top Aspiration",Object.entries(g).sort((a,b)=>b[1].length-a[1].length)[0][0])}</div><div class="grid">
+<div class="card"><h3>By Category</h3>${CATS.map(c=>row(c,(g[c]||[]).length,d.length,(g[c]||[]).length)).join("")}</div>
+<div class="card"><h3>Responses</h3>${tbl(["Student","Category","Response"],d.slice(0,8).map(s=>[s.name,`<span class="chip">${s.asp.cat}</span>`,`<span style="white-space:normal">${s.asp.text}</span>`]))}</div></div>`}
+else if(tab==="Coding Profiles"){h=codView(d)}
+else if(tab==="Access"){h=accView()}
+else{
+const p=d.filter(s=>s.nps>=9).length,de=d.filter(s=>s.nps<=6).length,n=d.length,sc=Math.round((p-de)/n*100);
+h=`<div class="kpis">${kpi("NPS",sc)}${kpi("Promoters",pc(p/n*100))}${kpi("Passives",pc((n-p-de)/n*100))}${kpi("Detractors",pc(de/n*100))}</div><div class="grid">
+<div class="card"><h3>Score Distribution (0-10)</h3>${[...Array(11).keys()].map(i=>{const c=d.filter(s=>s.nps===i).length;return row(i,c,n,c,i>=9?"--g":i>=7?"--y":"--r")}).join("")}</div>
+<div class="card"><h3>Campus-Wise NPS</h3>${Object.entries(groupBy(d,x=>x.c)).map(([k,v])=>{const s=Math.round((v.filter(x=>x.nps>=9).length-v.filter(x=>x.nps<=6).length)/v.length*100);return row(k,Math.max(s,0),100,s,s<0?"--r":"--g")}).join("")}</div>
+<div class="card" style="grid-column:1/-1"><h3>Recent Comments</h3>${tbl(["Student","Score","Comment"],d.slice(0,6).map(s=>[s.name,s.nps,s.cm]))}</div></div>`}
+$("view").innerHTML=h;document.querySelectorAll(".cnt").forEach(el=>{const v=+el.dataset.v||0,t=el.dataset.s||"",t0=performance.now();(function f(){const p=Math.max(0,Math.min(1,(performance.now()-t0)/800)),e=1-Math.pow(1-p,3);el.textContent=Math.round(v*e)+t;if(p<1)requestAnimationFrame(f)})()})}
+boot();
+</script></body></html>
