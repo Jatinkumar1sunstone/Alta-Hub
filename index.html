@@ -180,7 +180,7 @@ function setB(){const cod=tab==="Coding Profiles",BL=cod?CB:tab==="Attendance"?B
 $("fc").innerHTML=["All",...CL].map(v=>`<option value="${v}">${v==="All"?"All Campuses":v}</option>`).join("");if(fc!=="All"&&!CL.includes(fc))fc="All";$("fc").value=fc;
 $("fb").innerHTML=["All"].concat(BL).map(v=>`<option value="${v}">${v==="All"?"All Batches":"Batch "+v}</option>`).join("");if(fb!=="All"&&!BL.includes(fb))fb="All";$("fb").value=fb}
 function attView(d){
-const cur=fb==="All"?Math.max(0,...Object.values(CURSEM)):CURSEM[fb],S=sc==null?cur:sc,val=(s,k)=>k===0?tot(s):s.sem[k-1],lb=k=>k===0?"Overall Till Date":"Sem "+k;
+const cur=fb==="All"?Math.max(0,...Object.values(CURSEM)):CURSEM[fb],S=sc==null?0:sc,val=(s,k)=>k===0?tot(s):s.sem[k-1],lb=k=>k===0?"Overall Till Date":"Sem "+k;
 const st=k=>{const v=d.map(s=>val(s,k)).filter(x=>x!=null);return{k,n:v.length,a:avg(v),c:BK.map(b=>v.filter(b[2]).length)}};
 const all=[...Array(cur+1).keys()].map(st).filter(r=>r.n),o0=all.find(r=>r.k===0)||st(0),cs=st(S),sm=all.filter(r=>r.k>0),xs=sm.map(r=>({k:r.k,l:"Sem "+r.k}));
 const cols=sm.map((r,i)=>`<div class="scol${r.k===S?" sel":""}" data-sc="${r.k}"><span class="v">${pc(r.a)}</span><div class="vbar" style="--h:${r.a.toFixed(1)};--d:${i*90}ms"></div><span class="l">Sem ${r.k}</span><em${r.k===cur?"":' style="visibility:hidden"'}>CURRENT</em></div>`).join("");
