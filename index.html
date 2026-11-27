@@ -167,7 +167,7 @@ function fill(id,arr,l){$(id).innerHTML=["All",...arr].map(v=>`<option value="${
 fill("fc",CAMPUSES,"Campuses");fill("fb",BATCHES,"Batches");
 $("fc").onchange=e=>{fc=e.target.value;render()};$("fb").onchange=e=>{fb=e.target.value;sc=null;bk=null;render()};
 const TABS=["Attendance","Aspirational Outcomes","Coding Profiles","NPS"];
-const setTabs=()=>{$("tabs").innerHTML=TABS.concat(role==="admin"?["Access"]:[]).map(t=>`<button class="tab" data-t="${t}">${t}</button>`).join("")};
+const setTabs=()=>{$("tabs").innerHTML=TABS.map(t=>`<button class="tab" data-t="${t}">${t}</button>`).join("")};
 $("tabs").onclick=e=>{const t=e.target.dataset.t;if(t){if(t!==tab&&t==="Coding Profiles")fb="All";tab=t;render()}};
 const kpi=(l,v)=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
 const row=(l,v,max,txt,col)=>`<div class="row"><span>${l}</span><div class="bar"><i class="anim" style="width:${max?v/max*100:0}%;background:var(${col||"--ac"})"></i></div><b>${txt}</b></div>`;
@@ -178,9 +178,9 @@ let bk=null,sc=null;const cl=v=>v<50?"--k1":v<75?"--k2":v<90?"--k3":"--k4",pill=
 $("view").onclick=e=>{const a=e.target.closest("[data-sc],[data-b]");if(!a)return;const D=a.dataset;if(D.sc!==undefined)sc=+D.sc;if(D.b!==undefined)bk=D.b==="none"?null:(D.b===bk&&D.t?null:D.b);render();if(bk&&D.b!==undefined&&$("lst"))$("lst").scrollIntoView({behavior:"smooth",block:"nearest"})};
 function setB(){const cod=tab==="Coding Profiles",BL=cod?CB:tab==="Attendance"?BATCHES:U("b"),CL=cod?CC:tab==="Attendance"?CAMPUSES:U("c");
 $("fc").innerHTML=["All",...CL].map(v=>`<option value="${v}">${v==="All"?"All Campuses":v}</option>`).join("");if(fc!=="All"&&!CL.includes(fc))fc="All";$("fc").value=fc;
-$("fb").innerHTML=(tab==="Attendance"?[]:["All"]).concat(BL).map(v=>`<option value="${v}">${v==="All"?"All Batches":"Batch "+v}</option>`).join("");if(fb!=="All"&&!BL.includes(fb))fb="All";if(tab==="Attendance"&&fb==="All")fb=BATCHES.includes("2024")?"2024":BATCHES[0];$("fb").value=fb}
+$("fb").innerHTML=["All"].concat(BL).map(v=>`<option value="${v}">${v==="All"?"All Batches":"Batch "+v}</option>`).join("");if(fb!=="All"&&!BL.includes(fb))fb="All";$("fb").value=fb}
 function attView(d){
-const cur=CURSEM[fb],S=sc==null?cur:sc,val=(s,k)=>k===0?tot(s):s.sem[k-1],lb=k=>k===0?"Overall Till Date":"Sem "+k;
+const cur=fb==="All"?Math.max(0,...Object.values(CURSEM)):CURSEM[fb],S=sc==null?cur:sc,val=(s,k)=>k===0?tot(s):s.sem[k-1],lb=k=>k===0?"Overall Till Date":"Sem "+k;
 const st=k=>{const v=d.map(s=>val(s,k)).filter(x=>x!=null);return{k,n:v.length,a:avg(v),c:BK.map(b=>v.filter(b[2]).length)}};
 const all=[...Array(cur+1).keys()].map(st).filter(r=>r.n),o0=all.find(r=>r.k===0)||st(0),cs=st(S),sm=all.filter(r=>r.k>0),xs=sm.map(r=>({k:r.k,l:"Sem "+r.k}));
 const cols=sm.map((r,i)=>`<div class="scol${r.k===S?" sel":""}" data-sc="${r.k}"><span class="v">${pc(r.a)}</span><div class="vbar" style="--h:${r.a.toFixed(1)};--d:${i*90}ms"></div><span class="l">Sem ${r.k}</span><em${r.k===cur?"":' style="visibility:hidden"'}>CURRENT</em></div>`).join("");
@@ -199,7 +199,7 @@ if(bk){const bi=bk==="all"?-1:BK.findIndex(x=>x[0]===bk),rows=d.filter(s=>{const
 const chips=[["all","All"],...BK.map(x=>[x[0],x[1]])].map(([id,l])=>`<button class="chipb${bk===id?" on":""}" data-b="${id}">${l}</button>`).join("")+'<button class="chipb" data-b="none">Hide</button>';
 const hd=["Student ID","Name","Campus","Batch","Overall",...Array.from({length:cur},(_,k)=>"Sem "+(k+1))];
 lst=`<div class="card" id="lst" style="margin-top:14px"><div class="lh"><h3>${lb(S)} · ${bi<0?"All Students":BK[bi][1]} · ${rows.length} Students</h3><div class="chips">${chips}</div></div><div class="sc" style="max-height:480px;overflow:auto">${tbl(hd,rows.map(s=>[s.id,s.name,s.c,s.b,pill(tot(s),S===0),...Array.from({length:cur},(_,k)=>pill(s.sem[k],S===k+1))]))}</div></div>`}
-return `<div class="card" style="margin-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>${fc==="All"?"All Campuses":fc} · Batch ${fb}</b><div class="sub">Running Semester ${cur}</div></div><div class="sub"><span class="live"></span>Live Till Date</div></div>
+return `<div class="card" style="margin-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>${fc==="All"?"All Campuses":fc} · ${fb==="All"?"All Batches":"Batch "+fb}</b><div class="sub">${fb==="All"?"All batches · up to Semester "+cur:"Running Semester "+cur}</div></div><div class="sub"><span class="live"></span>Live Till Date</div></div>
 <div class="overall"><div class="ob${S===0?" on":""}" data-sc="0"><small>Overall Till Date</small><div class="big">${pc(o0.a)}</div><small>${o0.n} students</small></div><div class="sems" style="--n:${sm.length}">${cols}</div></div>
 <div class="sec"><span>${lb(S)}${S===cur?" (Current)":""}</span></div>
 <div class="kpis6"><div class="kpi dark"><span>Total Students</span><b class="cnt" data-v="${cs.n}">0</b></div><div class="kpi cyan"><span>Average Attendance</span><b class="cnt" data-v="${Math.round(cs.a)}" data-s="%">0</b></div>${BK.map((x,i)=>`<div class="kpi click${bk===x[0]?" sel":""}" data-b="${x[0]}" data-t="1" style="--c:var(${x[3]})"><span>${x[1]}</span><b class="cnt" data-v="${cs.c[i]}">0</b><small>${cs.n?Math.round(cs.c[i]/cs.n*100):0}% Students</small></div>`).join("")}</div>
