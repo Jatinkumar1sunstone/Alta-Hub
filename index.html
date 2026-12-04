@@ -115,12 +115,13 @@ td.w{white-space:normal;min-width:200px}
 .ldc .ring{width:54px;height:54px;border-radius:50%;border:5px solid #e0eaf1;border-top-color:#0090c8;margin:0 auto 16px;animation:rot .8s linear infinite}
 .ldc b{display:block;font-size:18px}.ldc span{display:block;color:#5f7391;font-size:13px;margin-top:4px;min-height:18px}
 .side .ver{margin-top:auto;color:var(--mu);font-size:11px;padding:0 8px}
+.bcol{cursor:pointer}.bcol:hover rect{opacity:.85}
 @media (max-width:1100px){.kpis6{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:820px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;align-items:center;gap:12px;padding:12px;overflow-x:auto}#tabs{flex-direction:row}.tab{white-space:nowrap}.main{padding:16px}.overall{grid-template-columns:1fr}.ob{border-right:0}#gate{grid-template-columns:1fr}.gl{display:none}}
 @media (max-width:700px){.cr{grid-template-columns:96px 56px 1fr}.cr>.sub{display:none}}
 @media (max-width:560px){.kpis6{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><div id="gate"><div class="gl"><div class="lgl"><i>A</i><div><b>Alta</b><small>HUB</small></div></div><div><h1>Know how every Builder is doing.</h1><p>One dashboard for every campus and batch, from the classroom to the career.</p><div class="fs"><div class="f"><i>✓</i><div><b>Attendance</b><span>Semester-wise and overall attendance for every campus and batch</span></div></div><div class="f"><i>◎</i><div><b>Aspirational Outcomes</b><span>Where each Builder wants to go: product, service, startup, higher studies</span></div></div><div class="f"><i>&lt;/&gt;</i><div><b>Coding Profiles</b><span>LeetCode problems solved: Easy, Medium, Hard and totals</span></div></div><div class="f"><i>★</i><div><b>NPS</b><span>Builder feedback, promoters and detractors by campus</span></div></div></div></div><div class="ft">Internal use only</div></div><div class="gr"><div class="lgc"><h2>Sign in</h2><p class="lsub">Use your work email and the shared password.</p><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button id="lbtn">Sign in</button><div id="lmsg"></div><div id="lbar"></div></div></div></div><div class="app">
-<aside class="side"><div class="logo"><i>A</i><div><b>Alta</b><small>HUB</small></div></div><nav id="tabs"></nav><div class="ver">Build 3 Dec 2026</div></aside>
+<aside class="side"><div class="logo"><i>A</i><div><b>Alta</b><small>HUB</small></div></div><nav id="tabs"></nav><div class="ver">Build 4 Dec 2026</div></aside>
 <main class="main"><div class="top"><div><h1>Builders Dashboard</h1><div class="sub">Attendance · Aspirational Outcomes · Coding Profiles · NPS</div></div>
 <div class="filters"><span class="sub" id="upd"></span><select id="fc"></select><select id="fb"></select><button class="rfb" id="rf" title="Reload data"><i>↻</i><span>Refresh</span></button></div></div>
 <div id="view"></div></main></div>
@@ -181,14 +182,13 @@ return `<div class="card" style="margin-bottom:14px;display:flex;justify-content
 <div class="card"><h3>Average Attendance By Semester</h3><div class="sc">${c1}</div></div>${lst}<div class="note" style="margin-top:14px">Attendance loaded: ${REAL.length} students · Campuses: ${CAMPUSES.join(", ")||"-"} · Batches: ${BATCHES.join(", ")||"-"}${ATTSKIP?" · Skipped rows: "+ATTSKIP:""}</div>`}
 
 let ak=null,ap=0;
-document.addEventListener("click",e=>{const a=e.target.closest("[data-ak]");if(!a||tab!=="Aspirational Outcomes")return;const k=a.dataset.ak;ak=(k==="none"||(k===ak&&a.dataset.t))?null:k;render();if(ak&&$("alst"))$("alst").scrollIntoView({behavior:"smooth",block:"nearest"})});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-ak]");if(!a||tab!=="Aspirational Outcomes")return;const k=a.dataset.ak;ak=(k==="all"||k==="none"||(k===ak&&a.dataset.t))?null:k;render();if(ak&&$("alst"))$("alst").scrollIntoView({behavior:"smooth",block:"nearest"})});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-ap]");if(!a||tab!=="Aspirational Outcomes")return;ap=+a.dataset.ap;render()});
 function aspEmpty(){
 const msg=ASP.length?"No responses for this selection.":"No responses yet. Add rows to the Aspirational sheet and they will appear here.";
 return `<div class="card" style="margin-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>${fc==="All"?"All Campuses":esc(fc)} · ${fb==="All"?"All Batches":"Batch "+esc(fb)}</b><div class="sub">Aspirational Outcomes</div></div><div class="sub"><span class="live"></span>Live Till Date</div></div>
 <div class="kpis"><div class="kpi dark"><span>Total Responses</span><b>0</b></div><div class="kpi cyan"><span>Categories</span><b>0</b></div><div class="kpi"><span>Top Category</span><b style="font-size:20px;line-height:1.3">-</b><small>0% Of Responses</small></div></div>
 <div class="sec"><span>Responses By Category</span></div><div class="card"><div class="sub">${msg}</div></div>
-<div class="sec" style="margin-top:14px"><span>Category Mix By ${fc==="All"?"Campus":"Batch"}</span></div><div class="card"><div class="sub">The split of categories for each ${fc==="All"?"campus":"batch"} will show here.</div></div>
 <div class="card" style="margin-top:14px"><div class="lh"><h3>Responses</h3></div>${tbl(["Campus","Batch","Category","Description"],[["-","-","-",`<span class="sub">${msg}</span>`]])}</div>`}
 function aspView(d){
 if(!d.length)return aspEmpty();
@@ -203,18 +203,17 @@ return `<div class="sec" style="margin-top:14px"><span>${label}</span></div><div
 const catRows=rk.map(([c,v])=>`<div class="cr" style="grid-template-columns:150px 100px 1fr"><span class="cl">${esc(c)}</span><span class="sub">${v} (${pct(v)}%)</span><div class="bar"><i class="anim" style="width:${pct(v)}%;background:${col(c)}"></i></div></div>`).join("");
 const tog=`<div class="chips" style="margin:14px 0 0"><button class="chipb${ap?"":" on"}" data-ap="0">Count</button><button class="chipb${ap?" on":""}" data-ap="1">Percentage</button></div>`;
 const mix=tog+dim("c","Campus-wise",k=>esc(k))+dim("b","Batch-wise",k=>"Batch "+esc(k))+`<div class="sec" style="margin-top:14px"><span>Category-wise</span></div><div class="card">${catRows}</div>`;
-let lst="";
-if(ak){const rows=d.filter(s=>ak==="all"||s.cat===ak),chips=[["all","All"],...rk.map(r=>[r[0],r[0]])].map(([k,l])=>`<button class="chipb${ak===k?" on":""}" data-ak="${esc(k)}">${esc(l)}</button>`).join("")+'<button class="chipb" data-ak="none">Hide</button>';
-lst=`<div class="card" id="alst" style="margin-top:14px"><div class="lh"><h3>${ak==="all"?"All Responses":esc(ak)} · ${rows.length} Responses</h3><div class="chips">${chips}</div></div>${tbl(["Campus","Batch","Category","Description"],rows.map(s=>[esc(s.c),esc(s.b),`<span class="chip">${esc(s.cat)}</span>`,`<span style="white-space:normal;display:block;min-width:260px;max-width:620px">${s.text?esc(s.text):'<span class="sub">-</span>'}</span>`])).replace('class="sc"','class="sc" style="max-height:480px;overflow:auto"')}</div>`}
+const K=ak||"all",rows=d.filter(s=>K==="all"||s.cat===K).sort((x,y)=>x.c.localeCompare(y.c)||String(x.b).localeCompare(String(y.b))||x.cat.localeCompare(y.cat)),chips=[["all","All"],...rk.map(r=>[r[0],r[0]])].map(([k,l])=>`<button class="chipb${K===k?" on":""}" data-ak="${esc(k)}">${esc(l)}</button>`).join("");
+const lst=`<div class="card" id="alst" style="margin-top:14px"><div class="lh"><h3>${K==="all"?"All Responses":esc(K)} · ${rows.length} Responses</h3><div class="chips">${chips}</div></div>${tbl(["Campus","Batch","Category","Description"],rows.map(s=>[esc(s.c),esc(s.b),`<span class="chip">${esc(s.cat)}</span>`,`<span style="white-space:normal;display:block;min-width:260px;max-width:620px">${s.text?esc(s.text):'<span class="sub">-</span>'}</span>`])).replace('class="sc"','class="sc" style="max-height:480px;overflow:auto"')}</div>`;
 return `<div class="card" style="margin-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>${fc==="All"?"All Campuses":esc(fc)} · ${fb==="All"?"All Batches":"Batch "+esc(fb)}</b><div class="sub">Aspirational Outcomes</div></div><div class="sub"><span class="live"></span>Live Till Date</div></div>
 <div class="kpis"><div class="kpi dark"><span>Total Responses</span><b class="cnt" data-v="${n}">0</b></div><div class="kpi cyan"><span>Categories</span><b class="cnt" data-v="${cats.length}">0</b></div><div class="kpi"><span>Top Category</span><b style="font-size:20px;line-height:1.3">${esc(top[0])}</b><small>${pct(top[1])}% Of Responses</small></div></div>
 <div class="sec"><span>Responses By Category</span></div><div class="tiles">${tiles}</div>
-${mix}${lst}`}
+${lst}${mix}`}
 
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nf=x=>Math.round(x||0).toLocaleString("en-IN");
 document.addEventListener("click",e=>{const a=e.target.closest("[data-cb],[data-ck],[data-rb]");if(!a||tab!=="Coding Profiles")return;const D=a.dataset;
-if(D.cb!==undefined)fb=D.cb;
+if(D.cb!==undefined)fb=(D.cb===fb?"All":D.cb);
 if(D.ck!==undefined){if(D.ck==="none"||(D.ck===ck&&rb==null))ck=null;else ck=D.ck;rb=null;if(["e","m","h","t"].includes(D.ck))mt=D.ck}
 if(D.rb!==undefined){const i=+D.rb;if(ck==="b"&&rb===i){ck=null;rb=null}else{ck="b";rb=i}}
 render();if((D.ck!==undefined||D.rb!==undefined)&&ck&&$("clst"))$("clst").scrollIntoView({behavior:"smooth",block:"nearest"})});
@@ -224,14 +223,15 @@ const agg=a=>{const w=a.filter(s=>s.t!=null),e=w.reduce((x,s)=>x+s.e,0),m=w.redu
 const o=agg(dc),cs=agg(d),pct=(x,y)=>y?Math.round(x/y*100):0;
 const bs=CB.filter(b=>dc.some(s=>s.b===b)).map(b=>({b,...agg(dc.filter(s=>s.b===b))})),mxT=Math.max(1,...bs.map(r=>r.t));
 const cols=bs.map((r,i)=>`<div class="scol${fb===r.b?" sel":""}" data-cb="${r.b}"><span class="v">${nf(r.t)}</span><div class="vbar" style="--h:${(r.t/mxT*100).toFixed(1)};--d:${i*90}ms"></div><span class="l">Batch ${r.b}</span><em>${r.n} STUDENTS</em></div>`).join("");
-const lcart=()=>{const W=760,H=280,L=56,R=24,T=28,B=34,iw=W-L-R,ih=H-T-B,N=bs.length,top=Math.max(1,...bs.map(r=>r[mt])),p=Math.pow(10,Math.floor(Math.log10(top*1.1))),mxY=[1,1.5,2,2.5,3,4,5,6,8,10].map(x=>x*p).find(x=>x>=top*1.1),X=i=>L+(N===1?iw/2:40+(iw-80)*i/(N-1)),Y=v=>T+ih*(1-v/mxY);let g="";
+const bcart=()=>{const W=760,H=310,L=56,R=24,T=32,B=50,iw=W-L-R,ih=H-T-B,N=bs.length,top=Math.max(1,...bs.map(r=>r[mt])),p=Math.pow(10,Math.floor(Math.log10(top*1.1))),mxY=[1,1.5,2,2.5,3,4,5,6,8,10].map(x=>x*p).find(x=>x>=top*1.1),band=iw/Math.max(1,N),bw=Math.min(90,band*.55),X=i=>L+band*i+band/2,Y=v=>T+ih*(1-v/mxY),hh=v=>ih*v/mxY;let g="";
 for(let k=0;k<=4;k++){const v=mxY*k/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--bd)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${nf(v)}</text>`}
-bs.forEach((r,i)=>g+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle"${r.b===fb?' font-weight="700"':""}>Batch ${r.b}</text>`);
-[{k:"t",col:"var(--k2)",area:1,w:3.2,dy:-12},{k:"e",col:"var(--g)",w:2.4,dy:-10},{k:"m",col:"var(--y)",w:2.4,dy:-10},{k:"h",col:"var(--r)",w:2.4,dy:17}].filter(se=>se.k===mt).forEach(se=>{const pt=bs.map((r,i)=>[X(i),Y(r[se.k])]),ps=pt.map(q=>q.join(",")).join(" ");
-if(se.area&&N>1)g+=`<path d="M${pt[0][0]},${Y(0)} L${ps.replace(/ /g," L")} L${pt[N-1][0]},${Y(0)}Z" fill="${se.col}" opacity=".12"/>`;
-if(N>1)g+=`<polyline points="${ps}" fill="none" stroke="${se.col}" stroke-width="${se.w}" stroke-linejoin="round" stroke-linecap="round"/>`;
-pt.forEach((q,i)=>{const sel=bs[i].b===fb;g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${sel?6:4}" fill="var(--card)" stroke="${se.col}" stroke-width="2.5"/><text x="${q[0]}" y="${q[1]+se.dy}" text-anchor="middle" font-weight="700" fill="${se.col}">${nf(bs[i][se.k])}</text><circle class="hit" data-cb="${bs[i].b}" cx="${q[0]}" cy="${q[1]}" r="14" fill="transparent"><title>Batch ${bs[i].b} · ${se.k==="t"?"Total":se.k==="e"?"Easy":se.k==="m"?"Medium":"Hard"}: ${nf(bs[i][se.k])}</title></circle>`})});
-return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;min-width:560px;font-size:11px;fill:var(--mu)">${g}</svg>`};
+const NM={t:"Total",e:"Easy",m:"Medium",h:"Hard"},CL={t:"var(--k2)",e:"var(--g)",m:"var(--y)",h:"var(--r)"};
+bs.forEach((r,i)=>{const x=X(i)-bw/2,sel=r.b===fb,tt=`Batch ${r.b} · ${NM[mt]}: ${nf(r[mt])}`;let bar="";
+if(mt==="t"){let y0=Y(0);[["e","var(--g)"],["m","var(--y)"],["h","var(--r)"]].forEach(([k,c])=>{const h=hh(r[k]);y0-=h;bar+=`<rect x="${x}" y="${y0}" width="${bw}" height="${h}" fill="${c}"><title>Batch ${r.b} · ${NM[k]}: ${nf(r[k])}</title></rect>`})}
+else bar=`<rect x="${x}" y="${Y(r[mt])}" width="${bw}" height="${hh(r[mt])}" rx="6" fill="${CL[mt]}"><title>${tt}</title></rect>`;
+g+=`<g class="bcol" data-cb="${r.b}">${bar}${sel?`<rect x="${x-4}" y="${Y(r[mt])-4}" width="${bw+8}" height="${hh(r[mt])+4}" rx="8" fill="none" stroke="var(--k2)" stroke-width="2" stroke-dasharray="4 3"/>`:""}<rect x="${X(i)-band/2}" y="${T}" width="${band}" height="${ih+B-10}" fill="transparent"/><text x="${X(i)}" y="${Y(r[mt])-8}" text-anchor="middle" font-weight="700" style="fill:var(--tx);font-size:13px">${nf(r[mt])}</text><text x="${X(i)}" y="${H-24}" text-anchor="middle"${sel?' font-weight="700"':""}>Batch ${r.b}</text><text x="${X(i)}" y="${H-9}" text-anchor="middle" style="font-size:10px">${r.n} students · ${nf(r.avg)} avg</text></g>`});
+const leg=mt==="t"?`<div class="leg"><span><i style="background:var(--g)"></i>Easy</span><span><i style="background:var(--y)"></i>Medium</span><span><i style="background:var(--r)"></i>Hard</span></div>`:"";
+return leg+`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;min-width:560px;font-size:11px;fill:var(--mu)">${g}</svg>`};
 const BR=[["0 to 50",s=>(s.t||0)<=50,"--k1"],["51 to 100",s=>s.t>=51&&s.t<=100,"--k2"],["101 to 200",s=>s.t>=101&&s.t<=200,"--k3"],["201 to 300",s=>s.t>=201&&s.t<=300,"--k4"],["300+",s=>s.t>300,"--g"]];
 const tiles=BR.map(([l,f,c],i)=>{const n=d.filter(f).length;return `<div class="tile${rb===i?" sel":""}" data-rb="${i}" style="--c:var(${c})"><span>${l} problems</span><b class="cnt" data-v="${n}">0</b><small>${pct(n,cs.n)}% of students</small><div class="bar"><i class="anim" style="width:${pct(n,cs.n)}%;background:var(--c)"></i></div></div>`}).join("");
 const KP=[["all","Total Students",cs.n,"#031a4d","#0a3a8a",cs.w+" with LeetCode data"],["t","Total Problems",cs.t,"#0074b0","#00a9d8",nf(cs.avg)+" avg / student"],["e","Easy Solved",cs.e,"#136c58","#38ad8e",pct(cs.e,cs.t)+"% of problems"],["m","Medium Solved",cs.m,"#a2661a","#d4a04c",pct(cs.m,cs.t)+"% of problems"],["h","Hard Solved",cs.h,"#8f2f45","#c4607a",pct(cs.h,cs.t)+"% of problems"],["n","Not Started",cs.ns,"#4d6283","#8396b3",pct(cs.ns,cs.n)+"% of students"]];
@@ -251,10 +251,11 @@ return `<div class="card" style="margin-bottom:14px;display:flex;justify-content
 <div class="sec"><span>${fb==="All"?"All Batches":"Batch "+fb}</span><span class="sub">click a card or tile to list students</span></div>
 <div class="kpis6">${kp}</div>
 <div class="sec"><span>Batch Comparison</span></div>
-<div class="card"><h3>${({t:"Total",e:"Easy",m:"Medium",h:"Hard"})[mt]} Problems Solved By Batch</h3><div class="sc">${lcart()}</div></div>
+<div class="card"><h3>${NMT[mt]} Problems Solved By Batch</h3><div class="sc">${bcart()}</div></div>
 <div class="sec" style="margin-top:14px"><span>Students By Problems Solved</span></div>
 <div class="tiles">${tiles}</div>${lst}
 <div class="note" style="margin-top:14px">Source: Campus Data – Review – coding.csv · Averages are over students who have LeetCode data · Batch is used as the cohort (the sheet has no semester split)</div>`}
+const NMT={t:"Total",e:"Easy",m:"Medium",h:"Hard"};
 function accView(){if(!accLoaded){accLoaded=1;api("users").then(j=>{ACC=j.users||[];if(tab==="Access")render()})}
 return `<div class="card"><h3>Access Control</h3><div class="sub" style="margin-bottom:10px">Admins can manage access. Viewers can only view dashboards.</div>${tbl(["Email","Role",""],ACC.map(u=>[esc(u.email),`<span class="chip">${u.role}</span>`,u.role==="viewer"?`<button class="chipb" data-rm="${esc(u.email)}">Remove</button>`:""]))}<div style="display:flex;gap:8px;margin-top:12px"><input id="nu" placeholder="email@company.com" style="flex:1;padding:10px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit"><button class="chipb on" id="addu">Add viewer</button></div></div>`}
 document.addEventListener("click",async e=>{const r=e.target.closest("[data-rm]"),a=e.target.closest("#addu");if(!r&&!a)return;const j=r?await api("remove",{target:r.dataset.rm}):await api("add",{target:$("nu").value});if(j.ok)ACC=j.users;else alert(j.error);render()});
