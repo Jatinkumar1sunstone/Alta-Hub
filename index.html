@@ -115,15 +115,16 @@ td.w{white-space:normal;min-width:200px}
 .ldc .ring{width:54px;height:54px;border-radius:50%;border:5px solid #e0eaf1;border-top-color:#0090c8;margin:0 auto 16px;animation:rot .8s linear infinite}
 .ldc b{display:block;font-size:18px}.ldc span{display:block;color:#5f7391;font-size:13px;margin-top:4px;min-height:18px}
 .side .ver{margin-top:auto;color:var(--mu);font-size:11px;padding:0 8px}
+.sc th{cursor:pointer;user-select:none}.sc th:hover{color:var(--ac)}
 .bcol{cursor:pointer}.bcol:hover rect{opacity:.85}
 @media (max-width:1100px){.kpis6{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:820px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;align-items:center;gap:12px;padding:12px;overflow-x:auto}#tabs{flex-direction:row}.tab{white-space:nowrap}.main{padding:16px}.overall{grid-template-columns:1fr}.ob{border-right:0}#gate{grid-template-columns:1fr}.gl{display:none}}
 @media (max-width:700px){.cr{grid-template-columns:96px 56px 1fr}.cr>.sub{display:none}}
 @media (max-width:560px){.kpis6{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><div id="gate"><div class="gl"><div class="lgl"><i>A</i><div><b>Alta</b><small>HUB</small></div></div><div><h1>Know how every Builder is doing.</h1><p>One dashboard for every campus and batch, from the classroom to the career.</p><div class="fs"><div class="f"><i>✓</i><div><b>Attendance</b><span>Semester-wise and overall attendance for every campus and batch</span></div></div><div class="f"><i>◎</i><div><b>Aspirational Outcomes</b><span>Where each Builder wants to go: product, service, startup, higher studies</span></div></div><div class="f"><i>&lt;/&gt;</i><div><b>Coding Profiles</b><span>LeetCode problems solved: Easy, Medium, Hard and totals</span></div></div><div class="f"><i>★</i><div><b>NPS</b><span>Builder feedback, promoters and detractors by campus</span></div></div></div></div><div class="ft">Internal use only</div></div><div class="gr"><div class="lgc"><h2>Sign in</h2><p class="lsub">Use your work email and the shared password.</p><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button id="lbtn">Sign in</button><div id="lmsg"></div><div id="lbar"></div></div></div></div><div class="app">
-<aside class="side"><div class="logo"><i>A</i><div><b>Alta</b><small>HUB</small></div></div><nav id="tabs"></nav><div class="ver">Build 4 Dec 2026</div></aside>
+<aside class="side"><div class="logo"><i>A</i><div><b>Alta</b><small>HUB</small></div></div><nav id="tabs"></nav><div class="ver">Build 4 Dec 2026 · v2</div></aside>
 <main class="main"><div class="top"><div><h1>Builders Dashboard</h1><div class="sub">Attendance · Aspirational Outcomes · Coding Profiles · NPS</div></div>
-<div class="filters"><span class="sub" id="upd"></span><select id="fc"></select><select id="fb"></select><button class="rfb" id="rf" title="Reload data"><i>↻</i><span>Refresh</span></button></div></div>
+<div class="filters"><span class="sub" id="upd"></span><select id="fc"></select><select id="fb"></select><button class="rfb" id="rf" title="Reload data"><i>↻</i><span>Refresh</span></button><button class="rfb" id="so" title="Sign out"><span>Sign out</span></button></div></div>
 <div id="view"></div></main></div>
 <div id="ldr"><div class="ldc"><div class="ring"></div><b id="ldt">Loading…</b><span id="lds"></span></div></div>
 <script>
@@ -262,12 +263,23 @@ document.addEventListener("click",async e=>{const r=e.target.closest("[data-rm]"
 let ldTimer=null;const LDM=["Fetching the latest data…","Loading attendance…","Loading coding profiles…","Loading survey data…","Almost there…"];
 function showLd(t){$("ldt").textContent=t;let i=0;$("lds").textContent=LDM[0];$("ldr").classList.add("on");clearInterval(ldTimer);ldTimer=setInterval(()=>{i=Math.min(i+1,LDM.length-1);$("lds").textContent=LDM[i]},2200)}
 function hideLd(){clearInterval(ldTimer);$("ldr").classList.remove("on")}
-async function loadAll(){const j=await api("data");if(!j.ok)return j;role=j.role;ME=j.email;initAtt(j.att||[]);ATTSKIP=j.attSkipped||0;initCod(j.coding||[]);initOther(j.asp||[],j.nps||[]);return j}
-const stamp=()=>{$("upd").textContent="Updated "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})};
+const LS="altahub_cache_v1",TTL=48*3600*1000;
+function apply(j){role=j.role;ME=j.email;initAtt(j.att||[]);ATTSKIP=j.attSkipped||0;initCod(j.coding||[]);initOther(j.asp||[],j.nps||[])}
+async function loadAll(){const j=await api("data");if(!j.ok)return j;apply(j);try{localStorage.setItem(LS,JSON.stringify({t:Date.now(),em:EM,pw:PW,j}))}catch(x){}return j}
+const stamp=t=>{$("upd").textContent="Updated "+new Date(t||Date.now()).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})};
 let busy=0;
 $("rf").onclick=async()=>{if(busy)return;busy=1;const b=$("rf");b.disabled=true;b.classList.add("spin");$("view").classList.add("ld");showLd("Refreshing data");try{const j=await loadAll();if(j.ok){render();stamp()}else alert(j.error||"Could not refresh")}catch(x){alert("Could not reach server")}finally{busy=0;hideLd();b.disabled=false;b.classList.remove("spin");$("view").classList.remove("ld")}};
-function boot(){const go=async()=>{if(busy)return;EM=$("em").value.trim().toLowerCase();PW=$("pw").value;busy=1;$("lbtn").disabled=true;$("lbtn").innerHTML='<span class="spn"></span>Loading...';$("lbar").style.display="block";$("lmsg").style.color="#5f7391";$("lmsg").textContent="Checking access and loading data. This can take a few seconds.";showLd("Signing you in");
-try{const j=await loadAll();if(!j.ok){$("lmsg").style.color="#b4475a";$("lmsg").textContent=j.error||"Access denied";return}$("gate").remove();setTabs();document.querySelector(".top .sub").textContent+=" · "+ME+" ("+role+")";stamp();render()}catch(x){$("lmsg").style.color="#b4475a";$("lmsg").textContent="Could not reach server"}finally{busy=0;hideLd();if($("lbtn")){$("lbtn").disabled=false;$("lbtn").textContent="Sign in";$("lbar").style.display="none"}}};$("lbtn").onclick=go;$("pw").onkeydown=e=>{if(e.key==="Enter")go()}}
+function enter(){$("gate").remove();setTabs();document.querySelector(".top .sub").textContent+=" · "+ME+" ("+role+")"}
+function boot(){
+$("so").onclick=()=>{try{localStorage.removeItem(LS)}catch(x){}location.reload()};
+let c=null;try{c=JSON.parse(localStorage.getItem(LS)||"null")}catch(x){}
+if(c&&c.j&&c.t&&Date.now()-c.t<TTL){
+EM=c.em;PW=c.pw;apply(c.j);enter();render();stamp(c.t);const old=$("upd").textContent;$("upd").textContent="Updating…";
+loadAll().then(j=>{if(j.ok){render();stamp()}else if(/access|password|denied|invalid|unauthor/i.test(j.error||"")){try{localStorage.removeItem(LS)}catch(x){}location.reload()}else $("upd").textContent=old+" (saved data)"}).catch(()=>{$("upd").textContent=old+" (offline, saved data)"});
+return}
+const go=async()=>{if(busy)return;EM=$("em").value.trim().toLowerCase();PW=$("pw").value;busy=1;$("lbtn").disabled=true;$("lbtn").innerHTML='<span class="spn"></span>Loading...';$("lbar").style.display="block";$("lmsg").style.color="#5f7391";$("lmsg").textContent="Checking access and loading data. This can take a few seconds.";showLd("Signing you in");
+try{const j=await loadAll();if(!j.ok){$("lmsg").style.color="#b4475a";$("lmsg").textContent=j.error||"Access denied";return}enter();stamp();render()}catch(x){$("lmsg").style.color="#b4475a";$("lmsg").textContent="Could not reach server"}finally{busy=0;hideLd();if($("lbtn")){$("lbtn").disabled=false;$("lbtn").textContent="Sign in";$("lbar").style.display="none"}}};$("lbtn").onclick=go;$("pw").onkeydown=e=>{if(e.key==="Enter")go()}}
+
 function render(){setB();
 document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.t===tab));
 const d=(tab==="Attendance"?REAL:tab==="Coding Profiles"?CODING:tab==="NPS"?NPSD:tab==="Aspirational Outcomes"?ASP:[]).filter(s=>(fc==="All"||s.c===fc)&&(fb==="All"||s.b===fb));let h="";
@@ -283,5 +295,10 @@ h=`<div class="kpis">${kpi("NPS",sc)}${kpi("Promoters",pc(p/n*100))}${kpi("Passi
 <div class="card"><h3>Campus-Wise NPS</h3>${Object.entries(groupBy(d,x=>x.c)).map(([k,v])=>{const s=Math.round((v.filter(x=>x.nps>=9).length-v.filter(x=>x.nps<=6).length)/v.length*100);return row(k,Math.max(s,0),100,s,s<0?"--r":"--g")}).join("")}</div>
 <div class="card" style="grid-column:1/-1"><h3>Recent Comments</h3>${tbl(["Student","Score","Comment"],d.slice(0,6).map(s=>[s.name,s.nps,s.cm]))}</div></div>`}
 $("view").innerHTML=h;document.querySelectorAll(".cnt").forEach(el=>{const v=+el.dataset.v||0,t=el.dataset.s||"",t0=performance.now();(function f(){const p=Math.max(0,Math.min(1,(performance.now()-t0)/800)),e=1-Math.pow(1-p,3);el.textContent=Math.round(v*e)+t;if(p<1)requestAnimationFrame(f)})()})}
+document.addEventListener("click",e=>{const th=e.target.closest(".sc th");if(!th)return;const t=th.closest("table"),i=[...th.parentNode.children].indexOf(th),dir=th.dataset.d==="a"?"d":"a";
+t.querySelectorAll("th").forEach(x=>{delete x.dataset.d;x.textContent=x.textContent.replace(/ [▲▼]$/,"")});th.dataset.d=dir;th.textContent+=dir==="a"?" ▲":" ▼";
+const rs=[...t.querySelectorAll("tr")].filter(r=>!r.querySelector("th")),v=r=>{const x=((r.children[i]&&r.children[i].textContent)||"").trim();if(x===""||x==="-")return null;return /^-?[\d,.]+%?$/.test(x)?parseFloat(x.replace(/,/g,"")):x.toLowerCase()};
+rs.sort((a,b)=>{const x=v(a),y=v(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;const c=typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y),undefined,{numeric:true});return dir==="a"?c:-c});
+rs.forEach(r=>r.parentNode.appendChild(r))});
 boot();
 </script></body></html>
